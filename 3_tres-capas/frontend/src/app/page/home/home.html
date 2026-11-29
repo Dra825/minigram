@@ -1,0 +1,15 @@
+@if (restApi.isLoggedIn()) {
+    <a mat-flat-button color="primary" routerLink="/create-post">Crear Post</a>
+}
+
+@if (restApi.isLoggedIn()) {
+    <p>Logged in as: {{ restApi.getUsername() }}</p>
+} @else {
+    <p>Not logged in</p>
+}
+
+@for(p of posts(); track p.id){
+    <app-post [post]="p"></app-post>
+} @empty {
+    <p>Vacio</p>
+}

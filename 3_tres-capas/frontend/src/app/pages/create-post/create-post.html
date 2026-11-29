@@ -1,0 +1,40 @@
+<div class="login-container">
+
+    <mat-card class="login-card">
+
+        <mat-card-header>
+            <mat-card-title>Create Post</mat-card-title>
+        </mat-card-header>
+
+        <form enctype="multipart/form-data" (submit)="onSubmit($event)">
+            <mat-card-content>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Descripcion</mat-label>
+
+                    <textarea matInput id="caption" name="caption" placeholder="Write a description for your post"
+                        rows="4" required (input)="updateCaption($event)"></textarea>
+
+                </mat-form-field>
+
+                <label for="image">Imagen</label>
+                <input type="file" id="image" name="image" accept="image/*" required (change)="updateImage($event)" />
+
+                @if (createPostError()) {
+                    <p class="error-message" role="alert">No se ha podido crear el post. Inténtalo de nuevo.</p>
+                }
+                @if (createPostSuccess()) {
+                    <p class="success-message" role="status">Post creado correctamente.</p>
+                }
+
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="primary" class="login-button" type="submit" [disabled]="loading()">
+                    {{ loading() ? 'Creando post...' : 'Crear Post' }}
+                </button>
+            </mat-card-actions>
+        </form>
+
+    </mat-card>
+
+</div>

@@ -1,0 +1,45 @@
+<mat-card class="example-card" appearance="outlined">
+  <mat-card-header>
+    @if (post()?.avatar_filename) {
+      <img
+        mat-card-avatar
+        class="example-header-image"
+        src="http://localhost:3000/uploads/{{ post()?.avatar_filename }}"
+        alt="Avatar de {{ post()?.username }}"
+      />
+    } @else {
+      <div mat-card-avatar class="example-header-image example-header-image-placeholder">
+        {{ post()?.username?.charAt(0).toUpperCase() }}
+      </div>
+    }
+    <mat-card-title>{{ post()?.username }}</mat-card-title>
+    <mat-card-subtitle>{{ post()?.id }}</mat-card-subtitle>
+  </mat-card-header>
+  <img mat-card-image src="http://localhost:3000/uploads/{{post()?.image_filename}}" alt="Photo of a Shiba Inu">
+  <mat-card-content>
+    <p>
+      {{ post()?.caption }}
+    </p>
+  </mat-card-content>
+  <mat-card-actions>
+    <button
+      matButton
+      type="button"
+      class="like-button"
+      [class.liked]="liked()"
+      [attr.aria-pressed]="liked()"
+      [attr.aria-label]="liked() ? 'Quitar me gusta' : 'Me gusta'"
+      (click)="toggleLike()"
+    >
+      <mat-icon>{{ liked() ? 'favorite' : 'favorite_border' }}</mat-icon>
+      <span class="like-count">{{ likesCount() }}</span>
+    </button>
+    @if (canDeletePost()) {
+      <button mat-button type="button" (click)="deletePost()">Borrar post</button>
+      @if (deleteError()) {
+        <span role="alert">No se pudo borrar el post.</span>
+      }
+    }
+  </mat-card-actions>
+  <app-comments [postId]="post()?.id"></app-comments>
+</mat-card>

@@ -1,0 +1,98 @@
+<div class="login-container">
+
+  <mat-card class="login-card">
+
+    <mat-card-header>
+      <mat-card-title>{{ registerMode() ? 'Crear cuenta' : 'Login' }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Username</mat-label>
+
+        <input
+          matInput
+          placeholder="Enter your username"
+          [formField]="username"
+        />
+
+        @for (error of username().errors(); track error) {
+          <mat-error>
+            {{ error.message }}
+          </mat-error>
+        }
+
+      </mat-form-field>
+
+      @if (registerMode()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" [formField]="email" />
+        </mat-form-field>
+        @if (registerError()) {
+          <p class="error-message" role="alert">{{ registerError() }}</p>
+        }
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+
+        <input
+          matInput
+          [type]="hide() ? 'password' : 'text'"
+          placeholder="Enter your password"
+          [formField]="password"
+        />
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="hide.set(!hide())"
+        >
+          <mat-icon>
+            {{ hide() ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+        </button>
+
+        @for (error of password().errors(); track error) {
+          <mat-error>
+            {{ error.message }}
+          </mat-error>
+        }
+
+      </mat-form-field>
+
+      @if (loginError()) {
+        <p class="error-message">
+          Incorrect username or password.
+        </p>
+      }
+      @if (loginSuccess()) {
+        <p class="success-message">
+          Login successful!
+        </p>
+      }
+
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button
+        mat-flat-button
+        color="primary"
+        class="login-button"
+        type="button"
+        [disabled]="loading()"
+        (click)="registerMode() ? register() : enter()"
+      >
+        {{ registerMode() ? 'Registrarme' : 'Entrar' }}
+      </button>
+      <button mat-button type="button" [disabled]="loading()" (click)="changeMode()">
+        {{ registerMode() ? 'Ya tengo cuenta' : 'Crear una cuenta' }}
+      </button>
+    </mat-card-actions>
+
+  </mat-card>
+
+</div>
