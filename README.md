@@ -1,10 +1,35 @@
-## Carpetas
+# Minigram
 
-- **monolito-sqlite** → Fase 1. Monolito con Node.js + Express y SQLite. Todo en un solo contenedor.
-- **monolito-postgres** → Fase 2. El mismo monolito pero con PostgreSQL, que va dentro del mismo contenedor que la app.
-- **2_dos-capas** → Fase 3. Arquitectura de 2 capas: la app (backend) y la base de datos PostgreSQL en contenedores separados.
-- **3_tres-capas** → Fase 4. Arquitectura de 3 capas: front-end en Angular, backend/API con Express y base de datos PostgreSQL, cada uno en su contenedor.
+Red social de fotografía: los usuarios se registran, publican imágenes, comentan y dan «me gusta».
 
-## Usuarios ya creados
+El proyecto está hecho en cinco fases. En cada una, la misma aplicación evoluciona hacia una arquitectura más separada: de un monolito con SQLite a microservicios detrás de un gateway.
 
-En la fase 4 la base de datos ya viene con usuarios de prueba: ana, luis, marta y pedro, todos con contraseña `123456`. Tambien se puede crear un usuario nuevo desde "Crear una cuenta".
+**Tecnologías:** Angular · Node.js · Express · PostgreSQL · SQLite · Docker Compose · Traefik · JWT · bcrypt
+
+## Fases
+
+| Fase | Carpeta | Arquitectura |
+|---|---|---|
+| 1 | `monolito-sqlite` | Monolito con Node.js + Express y SQLite, todo en un solo contenedor |
+| 2 | `monolito-postgres` | El mismo monolito con PostgreSQL dentro del mismo contenedor |
+| 3 | `2_dos-capas` | Dos capas: backend y base de datos PostgreSQL en contenedores separados |
+| 4 | `3_tres-capas` | Tres capas: frontend en Angular, API con Express y PostgreSQL, cada uno en su contenedor |
+| 5 | `4_microservicios` | Cuatro microservicios (autenticación, publicaciones, comentarios y «me gusta») detrás de Traefik |
+
+## Cómo arrancarlo
+
+Necesitas Docker. Entra en la carpeta de la fase que quieras probar y ejecuta:
+
+```bash
+docker compose up --build
+```
+
+- Fases 1 a 3: la API queda en `http://localhost:3000`.
+- Fase 4: la web queda en `http://localhost:4200`.
+- Fase 5: la web queda en `http://frontend.localhost`.
+
+## Usuarios de prueba
+
+En las fases 4 y 5 la base de datos ya viene con usuarios de prueba: **ana**, **luis**, **marta** y **pedro**, todos con la contraseña `123456`. También se puede crear un usuario nuevo desde «Crear una cuenta».
+
+> Proyecto en desarrollo.
