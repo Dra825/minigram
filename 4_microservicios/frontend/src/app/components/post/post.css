@@ -1,0 +1,43 @@
+article {
+  margin-bottom: 1rem;
+}
+
+img[mat-card-image] {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  height: auto;
+  object-fit: contain;
+  margin: 0;
+}
+
+mat-card {
+  max-width: 500px;
+  margin: 1rem auto;
+}
+
+.example-header-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.example-header-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1976d2;
+  color: #fff;
+  font-weight: 600;
+}
+
+.like-button.liked {
+  color: #e0245e;
+}
+
+.like-count {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}

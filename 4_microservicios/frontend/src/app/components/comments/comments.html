@@ -1,0 +1,46 @@
+<div class="comments">
+  @for (comment of comments(); track comment.id) {
+  <div class="comment">
+    <div class="comment-main">
+      @if (comment.avatar_filename) {
+        <img
+          class="comment-avatar"
+          src="http://localhost:3003/uploads/{{ comment.avatar_filename }}"
+          alt="Avatar de {{ comment.username }}"
+        />
+      } @else {
+        <div class="comment-avatar comment-avatar-placeholder">
+          {{ comment.username.charAt(0).toUpperCase() }}
+        </div>
+      }
+
+      <p><strong>{{ comment.username }}</strong>: {{ comment.content }}</p>
+    </div>
+
+    @if (canDelete(comment)) {
+      <button type="button" class="comment-delete" (click)="deleteComment(comment.id)">
+        Borrar
+      </button>
+    }
+  </div>
+} @empty {
+  <p class="comments-empty">No comments yet.</p>
+}
+
+  <div class="comment-form">
+    <input
+      class="comment-input"
+      type="text"
+      placeholder="Escribe un comentario..."
+      [formField]="newComment"
+      (keyup.enter)="submitComment()"
+    />
+    <button
+      type="button"
+      class="comment-send"
+      (click)="submitComment()"
+    >
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>

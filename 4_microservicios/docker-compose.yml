@@ -1,0 +1,115 @@
+services:
+  traefik:
+    image: traefik:v3.8
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--providers.docker.network=dmz_network"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - dmz
+      - internal
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    networks:
+      - dmz
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`frontend.localhost`)"
+      - "traefik.docker.network=dmz_network"
+
+  microservicio_likes:
+    build: ./1_likes
+    container_name: microservicio_likes
+    environment: &entorno_bbdd
+      DB_HOST: bbdd
+      DB_PORT: "5432"
+      DB_NAME: monolito
+      DB_USER: usuario
+      DB_PASSWORD: "123456"
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      - bbdd
+    labels:
+      - "traefik.enable=true"
+      # Se define una sola vez y lo usan los cuatro microservicios.
+      - "traefik.http.middlewares.quitar-api.stripprefix.prefixes=/api"
+      - "traefik.http.routers.likes_microservice.rule=Host(`frontend.localhost`) && PathPrefix(`/api/like`)"
+      - "traefik.http.routers.likes_microservice.middlewares=quitar-api"
+
+  microservicio_comments:
+    build: ./2_comments
+    container_name: microservicio_comments
+    environment: *entorno_bbdd
+    ports:
+      - "3002:3000"
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      - bbdd
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.comments_microservice.rule=Host(`frontend.localhost`) && PathPrefix(`/api/comments`)"
+      - "traefik.http.routers.comments_microservice.middlewares=quitar-api"
+
+  microservicio_posts:
+    build: ./3_posts
+    container_name: microservicio_posts
+    environment: *entorno_bbdd
+    ports:
+      - "3003:3000"
+    volumes:
+      - ./3_posts/uploads:/app/uploads
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      - bbdd
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.posts_microservice.rule=Host(`frontend.localhost`) && PathPrefix(`/api/posts`)"
+      - "traefik.http.routers.posts_microservice.middlewares=quitar-api"
+
+  microservicio_auth:
+    build: ./4_auth
+    environment: *entorno_bbdd
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      - bbdd
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth_microservice.rule=Host(`frontend.localhost`) && PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.auth_microservice.middlewares=quitar-api"
+
+  bbdd:
+    image: postgres:18.6-alpine3.24
+    container_name: bbdd
+    environment:
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: monolito
+    volumes:
+      - ./bbdd/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./bbdd/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+  dmz:
+    name: dmz_network
+    driver: bridge
